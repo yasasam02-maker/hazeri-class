@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>تشخیص غایبین کلاس</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --green: #15803d;
+    --red: #b91c1c;
+    --blue: #1d4ed8;
+    --border: #dbe1ea;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+  header {
+    background: #1e3a8a;
+    color: white;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  label { display: block; font-weight: 700; margin-bottom: 8px; }
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font: inherit;
+    resize: vertical;
+    background: #fff;
+  }
+  input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px dashed #94a3b8;
+    border-radius: 12px;
+    background: #f8fafc;
+    font: inherit;
+  }
+  button {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font: inherit;
+    font-weight: 700;
+    background: var(--blue);
+    color: white;
+    margin-top: 10px;
+    width: 100%;
+  }
+  button:disabled { opacity: 0.55; }
+  button.secondary { background: #475569; }
+  button.green { background: var(--green); }
+  button.red { background: var(--red); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > button { flex: 1 1 160px; width: auto; }
+  .hint { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+  #progress {
+    margin-top: 10px;
+    min-height: 24px;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+  .item {
+    padding: 9px 10px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+  }
+  .item.absent { background: #fef2f2; color: #7f1d1d; border-color: #fecaca; }
+  .item.present { background: #f0fdf4; color: #14532d; border-color: #bbf7d0; }
+  .item small { color: #64748b; }
+  .ok { background: #ecfdf5; color: #065f46; padding: 10px; border-radius: 10px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+  pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    direction: ltr;
+    text-align: left;
+  }
+  .guide { font-size: 0.86rem; color: #334155; }
+  .guide ol { padding-right: 20px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>تشخیص غایبین کلاس آنلاین</h1>
+  <p>یعقوب رئیسی – معلم سوم ابتدایی سنجانی بمانی</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>۱) لیست دانش‌آموزان</h2>
+    <label for="roster">هر خط یک نام کامل بنویسید</label>
+    <textarea id="roster" placeholder="علی محمدی&#10;زهرا احمدی&#10;مهدی رضایی"></textarea>
+    <button id="saveRoster" class="secondary">ذخیره لیست در همین گوشی</button>
+    <div class="hint">لیست در حافظه مرورگر آیفون ذخیره می‌شود.</div>
+  </section>
+
+  <section class="card">
+    <h2>۲) اسکرین‌شات‌ها</h2>
+    <label for="shots">عکس‌های لیست حاضرین / اعضای گروه را انتخاب کنید</label>
+    <input id="shots" type="file" accept="image/*" multiple>
+    <button id="run">تشخیص غایبین</button>
+    <div id="progress"></div>
+    <div class="hint">
+      اگر لیست طولانی است، از قسمت‌های مختلف لیست چند اسکرین‌شات بگیرید تا همه اسمها پوشش داده شوند.
+    </div>
+  </section>
+
+  <section id="results" class="card" hidden>
+    <h2>نتیجه</h2>
+    <h3>غایبین تشخیص‌داده‌شده</h3>
+    <div id="absentList"></div>
+    <div class="row">
+      <button id="copyAbsent" class="green">کپی لیست غایبین</button>
+      <button id="copyMessage" class="green">کپی پیام آماده واتساپ</button>
+    </div>
+
+    <details>
+      <summary>حاضرین تشخیص‌داده‌شده</summary>
+      <div id="presentList"></div>
+    </details>
+
+    <details>
+      <summary>متن خام OCR برای بازبینی</summary>
+      <pre id="rawText"></pre>
+    </details>
+
+    <div class="hint">
+      OCR فارسی همیشه دقیق نیست. قبل از ارسال پیام، لیست غایبین را با چشم بازبینی کنید.
+    </div>
+  </section>
+
+  <section class="card guide">
+    <h2>راهنمای سریع</h2>
+    <ol>
+      <li>لیست دانش‌آموزان را وارد و ذخیره کنید.</li>
+      <li>از لیست حاضرین واتساپ اسکرین‌شات بگیرید.</li>
+      <li>در همین صفحه، عکس‌ها را انتخاب و «تشخیص غایبین» را بزنید.</li>
+      <li>نتیجه را بازبینی کنید.</li>
+      <li>لیست غایبین یا متن پیام را کپی و در واتساپ برای اولیا بفرستید.</li>
+    </ol>
+    <p>
+      این ابزار به واتساپ متصل نیست و پیام را خودکار ارسال نمی‌کند. تمام پردازش تصویر داخل گوشی انجام می‌شود، ولی موتور OCR بار اول از اینترنت دانلود می‌شود.
+    </p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const rosterEl = document.getElementById('roster');
+const shotsEl = document.getElementById('shots');
+const runBtn = document.getElementById('run');
+const progressEl = document.getElementById('progress');
+const resultsEl = document.getElementById('results');
+const absentListEl = document.getElementById('absentList');
+const presentListEl = document.getElementById('presentList');
+const rawTextEl = document.getElementById('rawText');
+
+let lastAbsentNames = [];
+
+// ذخیره لیست دانش‌آموزان
+const STORAGE_KEY = 'sanjani_roster_v1';
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved) rosterEl.value = saved;
+
+document.getElementById('saveRoster').addEventListener('click', () => {
+  localStorage.setItem(STORAGE_KEY, rosterEl.value);
+  alert('لیست ذخیره شد.');
+});
+
+function normalize(s) {
+  return (s || '')
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ی')
+    .replace(/ة/g, 'ه')
+    .replace(/[ًٌٍَُِّْـ]/g, '')
+    .replace(/\u200c/g, ' ')
+    .replace(/[^\u0600-\u06FF\sA-Za-z0-9]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function levenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  const dp = Array(n + 1).fill(0).map((_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      dp[j] = Math.min(
+        dp[j] + 1,
+        dp[j - 1] + 1,
+        prev + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+      prev = temp;
+    }
+  }
+  return dp[n];
+}
+
+function similarity(a, b) {
+  if (!a || !b) return 0;
+  return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+}
+
+function parseRoster(text) {
+  return text
+    .split(/\n|,|،/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(name => ({ name, norm: normalize(name) }));
+}
+
+function compareNames(roster, ocrText) {
+  const normOcr = normalize(ocrText);
+  const lines = ocrText.split(/\n+/).map(normalize).filter(l => l.length >= 2);
+  const tokens = normOcr.split(/\s+/).filter(t => t.length >= 2);
+
+  return roster.map(st => {
+    const s = st.norm;
+    if (!s) return { ...st, present: false, score: 0 };
+
+    // تطابق کامل
+    if (normOcr.includes(s)) {
+      return { ...st, present: true, score: 1 };
+    }
+
+    let best = 0;
+
+    // مقایسه با خطوط OCR
+    for (const line of lines) {
+      let sim = similarity(s, line);
+
+      if (line.includes(s) || (s.includes(line) && line.length >= 3)) {
+        sim = Math.max(sim, 0.92);
+      }
+
+      const sWords = s.split(' ');
+      if (sWords.length > 1 && sWords.every(w => line.includes(w))) {
+        sim = Math.max(sim, 0.88);
+      }
+
+      if (sim > best) best = sim;
+    }
+
+    // مقایسه با تک‌تک کلمات
+    for (const t of tokens) {
+      const sim = similarity(s, t);
+      if (sim > best) best = sim;
+    }
+
+    // اگر نام کوچک دقیق پیدا شد ولی نام خانوادگی خطای OCR داشت
+    const parts = s.split(' ');
+    if (parts.length > 1) {
+      const first = parts[0];
+      if (tokens.includes(first)) {
+        const rest = parts.slice(1).join(' ');
+        let restBest = 0;
+        for (const t of tokens) {
+          const sim = similarity(rest, t);
+          if (sim > restBest) restBest = sim;
+        }
+        if (restBest >= 0.6) {
+          best = Math.max(best, 0.78);
+        } else {
+          best = Math.max(best, 0.58);
+        }
+      }
+    }
+
+    const present = best >= 0.72;
+    return { ...st, present, score: best };
+  });
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function renderResults(results, raw) {
+  const absent = results.filter(r => !r.present);
+  const present = results.filter(r => r.present);
+
+  lastAbsentNames = absent.map(r => r.name);
+
+  absentListEl.innerHTML = absent.length
+    ? absent.map(r => `<div class="item absent">${escapeHtml(r.name)}</div>`).join('')
+    : '<div class="ok">غایبی تشخیص داده نشد. در صورت شک، متن خام OCR را بررسی کنید.</div>';
+
+  presentListEl.innerHTML = present.length
+    ? present.map(r => `<div class="item present">${escapeHtml(r.name)} <small>(${Math.round(r.score * 100)}٪ شباهت)</small></div>`).join('')
+    : '<div>هیچ نامی با لیست تطبیق داده نشد.</div>';
+
+  rawTextEl.textContent = raw || '';
+  resultsEl.hidden = false;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('کپی شد.');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    alert('کپی شد.');
+  }
+}
+
+document.getElementById('copyAbsent').addEventListener('click', () => {
+  const text = lastAbsentNames.length
+    ? lastAbsentNames.join('\n')
+    : 'غایبی تشخیص داده نشد.';
+  copyText(text);
+});
+
+document.getElementById('copyMessage').addEventListener('click', () => {
+  const names = lastAbsentNames.length
+    ? lastAbsentNames.map(n => `- ${n}`).join('\n')
+    : 'غایبی ثبت نشده است.';
+
+  const msg =
+`سلام اولیای محترم،
+در کلاس آنلاین امروز این دانش‌آموزان غایب بوده‌اند:
+${names}
+لطفاً دلیل غیبت را به همین پیام اعلام کنید.
+با تشکر،
+یعقوب رئیسی – معلم سوم ابتدایی سنجانی بمانی`;
+
+  copyText(msg);
+});
+
+runBtn.addEventListener('click', async () => {
+  const roster = parseRoster(rosterEl.value);
+  if (!roster.length) {
+    alert('لیست دانش‌آموزان را وارد کنید.');
+    return;
+  }
+  if (!shotsEl.files.length) {
+    alert('حداقل یک اسکرین‌شات انتخاب کنید.');
+    return;
+  }
+
+  runBtn.disabled = true;
+  resultsEl.hidden = true;
+  progressEl.textContent = 'در حال آماده‌سازی OCR...';
+
+  let worker = null;
+
+  try {
+    worker = await Tesseract.createWorker('fas', 1, {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          progressEl.textContent = `در حال خواندن تصویر... ${Math.round((m.progress || 0) * 100)}٪`;
+        } else if (m.status) {
+          progressEl.textContent = m.status;
+        }
+      }
+    });
+
+    let allText = '';
+
+    for (let i = 0; i < shotsEl.files.length; i++) {
+      progressEl.textContent = `خواندن تصویر ${i + 1} از ${shotsEl.files.length}...`;
+      const result = await worker.recognize(shotsEl.files[i]);
+      allText += '\n' + result.data.text;
+    }
+
+    await worker.terminate();
+    worker = null;
+
+    progressEl.textContent = 'در حال مقایسه نام‌ها...';
+    const results = compareNames(roster, allText);
+    renderResults(results, allText);
+
+    progressEl.textContent = 'تمام شد. نتیجه را بازبینی کنید.';
+  } catch (err) {
+    console.error(err);
+    progressEl.textContent = 'خطا: ' + (err.message || err);
+    if (worker) {
+      try { await worker.terminate(); } catch (e) {}
+    }
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
